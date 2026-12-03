@@ -763,12 +763,29 @@ footer {
     <h3>Read Chapter 1.<br>The Hidden Cost of Comfort.</h3>
     <p class="gate-sub">Sent instantly. You'll also be added to <em>The Second Life</em>, a private letter for the ones who don't look away.</p>
 
-    <!-- Beehiiv form embed — new manuscript-specific form (themed cream/light from the start) -->
-    <!-- Submissions enroll subscribers into Free Chapter Delivery automation (second trigger added) -->
+    <!-- Free chapter signup → Eden (tag "free chapter new" starts the Free Chapter sequence) -->
     <div class="beehiiv-wrap">
-        <script async src="https://subscribe-forms.beehiiv.com/v3/loader.js"
-            data-beehiiv-form="0d2e5490-11ca-49aa-ac6f-6603e878e421"></script>
-        <script type="text/javascript" async src="https://subscribe-forms.beehiiv.com/attribution.js"></script>
+      <form class="eden-signup" novalidate>
+        <input type="email" name="email" placeholder="Your email" autocomplete="email" required aria-label="Email address">
+        <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <button type="submit">Send me Chapter 1</button>
+        <p class="eden-signup-msg" role="status" style="margin:12px 0 0;font-size:15px;min-height:1em"></p>
+      </form>
+      <script>
+      (function(){
+        var f=document.currentScript.previousElementSibling;
+        f.addEventListener('submit',function(e){
+          e.preventDefault();
+          var msg=f.querySelector('.eden-signup-msg'),btn=f.querySelector('button'),email=f.email.value.trim();
+          if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){msg.textContent='Please enter a valid email.';return;}
+          btn.disabled=true;msg.textContent='Sending…';
+          fetch('https://me.benoitmalige.com/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({email:email,source:'free-chapter',company:f.company.value})})
+          .then(function(r){if(!r.ok)throw 0;msg.textContent='Done. Check your inbox: Chapter 1 is on its way.';f.email.value='';})
+          .catch(function(){msg.textContent='Something went wrong. Please try again.';btn.disabled=false;});
+        });
+      })();
+      </script>
     </div>
 </div>
 
